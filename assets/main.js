@@ -7,7 +7,6 @@ const GAMES = [
   { slug: "schedule-display", title: "Session Display", url: "interactives/schedule-display/", icon: "📅", description: "A filterable session catalog for a professional learning program, showing duration and facilitation type for each session." },
   { slug: "sorting-game", title: "Ungoverned Agents Risk Sorter | Okta", url: "interactives/sorting-game/", icon: "🎯", description: "Learners drag ungoverned AI agent risk scenarios into the correct categories, then check their answers to see how they scored." },
   { slug: "story-sort-game", title: "Matching Game", url: "interactives/story-sort-game/", icon: "🃏", description: "A drag-and-drop card sequencing game where learners arrange story events in the correct order." },
-  { slug: "walk-through", title: "O4AA Product Areas Walkthrough", url: "interactives/walk-through/", icon: "🚀", description: "An interactive walkthrough of the O4AA product architecture, breaking a complex diagram into sections with narrated step-by-step panels." },
   { slug: "walk-through-demo", title: "Kitchen System Walkthrough", url: "interactives/walk-through-demo/", icon: "🗺️", description: "A demo of the walkthrough format using a kitchen system as example content, stepping through each department area with a zoomable diagram." },
 ];
 // END:GAMES
