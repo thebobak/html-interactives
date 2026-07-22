@@ -1,0 +1,331 @@
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-color: #144745;
+    --bg-white: #FFFFFF;
+    --secondary-1: #E4FBCE; /* Light Green */
+    --secondary-2: #B1E0BB; /* Medium Green */
+    --secondary-3: #5B5A9E; /* Purple */
+    --accent-1: #F7EC89;    /* Yellow */
+    --accent-2: #F99792;    /* Pink */
+    
+    --success-bg: #e6ffed;
+    --success-text: #144745;
+    --warning-bg: #fff8e6;
+    --warning-text: #856404;
+    
+    --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    --font-fallback: Georgia, "Times New Roman", Times, serif;
+}
+
+body {
+    font-family: var(--font-main);
+    background-color: var(--bg-white);
+    color: var(--primary-color);
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+header {
+    background-color: var(--primary-color);
+    color: var(--bg-white);
+    padding: 1.5rem 1rem;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-family: var(--font-fallback);
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 1.5rem 1rem;
+}
+
+aside.filters {
+    width: 100%;
+    margin-bottom: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    background-color: var(--secondary-1);
+    padding: 1rem;
+    border-radius: 8px;
+    align-items: flex-start;
+}
+
+.filter-group {
+    margin-bottom: 0;
+}
+
+.filter-group h3 {
+    font-size: 0.8rem;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--secondary-2);
+    padding-bottom: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--primary-color);
+}
+
+.feature-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.filter-item {
+    margin-bottom: 0;
+    font-size: 0.85rem;
+}
+
+.filter-item input {
+    margin-right: 0.5rem;
+}
+
+select#category-filter {
+    width: 100%;
+    padding: 0.4rem;
+    font-size: 0.85rem;
+    font-family: var(--font-main);
+    border: 1px solid var(--secondary-2);
+    border-radius: 4px;
+}
+
+main.content {
+    flex: 1;
+}
+
+.session-count {
+    font-size: 0.85rem;
+    color: var(--secondary-3);
+    margin-bottom: 1rem;
+    font-weight: 700;
+}
+
+.session-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.category-group-header {
+    font-size: 1.25rem;
+    font-family: var(--font-fallback);
+    color: var(--primary-color);
+    margin: 1.5rem 0 0.75rem 0;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--secondary-2);
+    width: 100%;
+}
+
+.category-group-header:first-child {
+    margin-top: 0;
+}
+
+.session-card {
+    background-color: var(--bg-white);
+    border: 1px solid var(--secondary-2);
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1.5rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    /* Removed overflow: hidden to allow tooltips to show outside the card */
+}
+
+.session-card:hover {
+    transform: translateX(4px);
+    box-shadow: 0 4px 12px rgba(20, 71, 69, 0.1);
+    z-index: 10; /* Ensure active card and tooltip are on top */
+}
+
+.session-info {
+    flex: 0 1 220px;
+    min-width: 0;
+}
+
+.session-card h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-family: var(--font-fallback);
+    color: var(--primary-color);
+    line-height: 1.2;
+}
+
+.session-category {
+    font-size: 0.7rem;
+    color: var(--secondary-3);
+    margin-bottom: 0.3rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.session-description {
+    flex: 1;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.session-meta {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.session-duration {
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+}
+
+.session-features {
+    display: flex;
+    gap: 0.5rem;
+    border-top: none;
+    padding-top: 0;
+}
+
+.feature-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: var(--secondary-1);
+    color: var(--primary-color);
+    position: relative;
+}
+
+.feature-icon.active {
+    background-color: var(--secondary-2);
+}
+
+.feature-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.feature-icon .tooltip {
+    visibility: hidden;
+    background-color: var(--primary-color);
+    color: #fff;
+    text-align: center;
+    border-radius: 4px;
+    padding: 6px 10px;
+    position: absolute;
+    z-index: 100;
+    bottom: 135%;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.2s;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+/* Tooltip Arrow */
+.feature-icon .tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: var(--primary-color) transparent transparent transparent;
+}
+
+/* Position overrides for JS */
+.feature-icon .tooltip.align-right {
+    left: auto;
+    right: 0;
+    transform: translateX(0);
+}
+.feature-icon .tooltip.align-right::after {
+    left: auto;
+    right: 10px;
+    margin-left: 0;
+}
+
+.feature-icon .tooltip.align-left {
+    left: 0;
+    transform: translateX(0);
+}
+.feature-icon .tooltip.align-left::after {
+    left: 10px;
+    margin-left: 0;
+}
+
+.feature-icon:hover .tooltip {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* Standard Messages */
+.message {
+    padding: 1rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+}
+
+.message.success {
+    background-color: var(--success-bg);
+    color: var(--success-text);
+}
+
+.message.warning {
+    background-color: var(--warning-bg);
+    color: var(--warning-text);
+}
+
+@media (max-width: 600px) {
+    aside.filters {
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+    
+    .session-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .session-info, .session-meta {
+        flex: none;
+        width: 100%;
+        align-items: flex-start;
+    }
+
+    .session-meta {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid var(--secondary-2);
+        padding-top: 0.75rem;
+    }
+}

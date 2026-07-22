@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discovery Questions Presentation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['DM Sans', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            color: #FBFBFA;
+        }
+
+        /* Fixed background element prevents jumpiness when scrolling */
+        .bg-gradient-custom {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -1;
+            background-color: #00033E;
+            background-image: radial-gradient(at 0% 0%, hsla(239, 100%, 12%, 1) 0, transparent 50%), 
+                              radial-gradient(at 100% 0%, hsla(11, 100%, 54%, 0.8) 0, transparent 50%), 
+                              radial-gradient(at 100% 100%, hsla(276, 99%, 56%, 1) 0, transparent 50%), 
+                              radial-gradient(at 0% 100%, hsla(229, 100%, 50%, 1) 0, transparent 50%);
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .slide-enter {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom scrollbar applied globally so it functions perfectly inside a CMS embed */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<!-- Removed overflow-hidden and h-screen so it can adapt and scroll smoothly inside any CMS embed -->
+<body class="selection:bg-[#FF6217] selection:text-white font-sans min-h-[100dvh] flex flex-col relative">
+    
+    <div class="bg-gradient-custom"></div>
+    
+    <!-- Header -->
+    <header class="px-6 sm:px-8 py-6 z-20 flex-none border-b border-white/5 bg-black/10 backdrop-blur-sm">
+        <div class="w-full max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+    <svg id="Logos" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1134.09 1133.93" width="48" height="48">
+      <defs>
+        <style>
+          .cls-1 {
+            fill: #fff;
+            fill-rule: evenodd;
+          }
+        </style>
+      </defs>
+      <g id="Logomark_Black">
+        <path class="cls-1" d="M604.82,190.75l-15.68,193.53.03.02c-7.42-.91-14.94-1.42-22.59-1.42-9.54,0-18.92.72-28.06,2.12l-8.91-93.85c-.28-2.93,2.05-5.49,5.01-5.45h16.03l-7.72-94.95c-.26-2.91,2.05-5.42,4.98-5.42h51.96c2.91,0,5.21,2.51,4.98,5.42ZM473.7,200.36c-.77-2.82-3.79-4.38-6.54-3.37l-48.82,17.78c-2.75,1-4.05,4.14-2.84,6.8l39.72,86.57-15.08,5.45c-2.77,1-4.1,4.19-2.82,6.87l40.46,85.15c14.68-8.08,30.58-14.17,47.35-18.01l-51.45-187.22ZM353.8,254.26l112.36,158.32.02.02c-14.24,9.26-27.13,20.43-38.3,33.16l-67.2-66.21c-2.12-2.07-1.95-5.52.3-7.4l12.29-10.29-66.92-67.77c-2.05-2.07-1.88-5.47.35-7.35l39.79-33.42c2.26-1.88,5.61-1.44,7.31.93ZM259.54,345.91c-2.4-1.65-5.72-.91-7.19,1.61l-25.97,45.01c-1.47,2.54-.44,5.77,2.19,7.03l86.07,40.8-8.05,13.87c-1.49,2.56-.44,5.84,2.26,7.07l85.74,39.21c6.21-15.94,14.52-30.81,24.66-44.24l-159.71-110.35ZM196.14,468.25c.51-2.89,3.35-4.72,6.19-3.98l187.8,49.06c-4.86,15.87-7.59,32.65-7.96,50.03l-94.03-7.54c-2.96-.23-5.05-2.96-4.54-5.87l2.82-15.78-94.82-8.89c-2.91-.28-4.98-2.98-4.47-5.87l9-51.18ZM189.04,595.08c-2.91.28-4.98,2.98-4.47,5.86l9.03,51.18c.51,2.88,3.37,4.72,6.19,3.98l92.14-24.08,2.75,15.78c.51,2.91,3.42,4.75,6.26,3.96l90.89-25.09c-5.35-15.75-8.66-32.42-9.54-49.76l-193.24,18.18ZM219.1,729.57c-1.47-2.54-.47-5.77,2.19-7.03l175.35-83.15c6.68,15.73,15.5,30.33,26.06,43.45l-76.85,54.66c-2.4,1.72-5.77.98-7.24-1.58l-7.98-13.89-78.34,54.15c-2.42,1.68-5.72.93-7.19-1.61l-25.99-45.01ZM431.57,693.1l-136.4,138.19c-2.05,2.07-1.88,5.47.35,7.36l39.81,33.39c2.23,1.88,5.61,1.44,7.31-.93l55.1-77.68,12.26,10.33c2.26,1.91,5.68,1.44,7.35-.98l53.49-77.61c-14.52-8.84-27.71-19.67-39.25-32.02l-.02-.04ZM404.62,914.99c-2.75-1-4.05-4.14-2.84-6.8h.02l80.9-176.49c14.89,7.61,30.95,13.29,47.84,16.64l-23.73,91.25c-.74,2.86-3.79,4.47-6.56,3.44l-15.05-5.52-25.22,91.85c-.77,2.82-3.79,4.38-6.54,3.37l-48.82-17.76ZM543.95,750.47h0s-.02,0-.02,0h.02ZM543.95,750.47l-15.68,193.55c-.23,2.91,2.07,5.42,4.98,5.42h51.96c2.93,0,5.24-2.51,4.98-5.42l-7.72-94.95h16.03c2.95.05,5.28-2.51,5-5.44l-8.91-93.85c-9.14,1.39-18.52,2.12-28.06,2.12-7.65,0-15.16-.51-22.57-1.42ZM731.31,226.55c1.21-2.65-.09-5.79-2.84-6.8l-48.82-17.76c-2.74-1-5.77.56-6.54,3.37l-25.22,91.85-15.05-5.52c-2.77-1.02-5.82.58-6.56,3.44l-23.73,91.25c16.89,3.35,32.95,9.03,47.84,16.64l80.93-176.49ZM837.92,303.46l-136.4,138.19-.03-.05c-11.54-12.36-24.73-23.18-39.25-32.02l53.49-77.61c1.68-2.42,5.09-2.89,7.35-.98l12.26,10.33,55.1-77.68c1.7-2.37,5.07-2.82,7.31-.93l39.81,33.39c2.23,1.89,2.4,5.28.35,7.35ZM911.8,412.21c2.66-1.26,3.65-4.49,2.19-7.03l-25.99-45.01c-1.47-2.54-4.77-3.28-7.19-1.61l-78.34,54.15-7.98-13.89c-1.46-2.56-4.84-3.3-7.24-1.58l-76.85,54.67c10.57,13.13,19.38,27.72,26.06,43.45l175.35-83.15ZM939.46,482.65l9.03,51.18.02.02c.51,2.89-1.56,5.59-4.47,5.87l-193.26,18.15c-.88-17.34-4.19-34-9.54-49.76l90.88-25.09c2.84-.79,5.75,1.05,6.26,3.96l2.74,15.78,92.14-24.09c2.82-.74,5.68,1.09,6.19,3.98ZM930.74,670.48c2.84.74,5.68-1.09,6.19-3.98l9.01-51.17c.51-2.89-1.56-5.59-4.47-5.87l-94.82-8.89,2.82-15.78c.51-2.91-1.58-5.63-4.54-5.87l-94.02-7.54c-.37,17.38-3.12,34.17-7.96,50.03l187.8,49.04v.02ZM880.71,787.23c-1.46,2.51-4.79,3.26-7.19,1.61l.02-.02-159.73-110.33c10.14-13.43,18.45-28.3,24.66-44.24l85.74,39.22c2.7,1.23,3.75,4.51,2.26,7.07l-8.05,13.87,86.07,40.79c2.63,1.26,3.65,4.49,2.19,7.03l-25.97,45.01ZM666.9,722.16l112.36,158.34c1.7,2.38,5.05,2.82,7.31.93l39.79-33.42c2.23-1.88,2.39-5.28.35-7.36l-66.92-67.77,12.29-10.29c2.26-1.88,2.42-5.33.3-7.4l-67.2-66.21c-11.17,12.73-24.06,23.9-38.3,33.16h.02ZM665.92,937.75c-2.74,1-5.77-.56-6.54-3.37l-51.44-187.22c16.77-3.84,32.67-9.94,47.35-18.01l40.46,85.15c1.28,2.68-.04,5.87-2.82,6.87l-15.08,5.44,39.72,86.57c1.21,2.65-.09,5.79-2.84,6.79l-48.82,17.78Z"/>
+      </g>
+    </svg>
+                <span class="font-semibold tracking-wider text-sm uppercase opacity-90">Okta Secures AI Blueprint Discovery Questions</span>
+            </div>
+            <button id="recap-btn" class="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                <span id="recap-text">View All Questions</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area: Added a min-height guarantee so it never vanishes inside a short CMS container -->
+    <main class="flex-1 flex flex-col relative z-10 w-full min-h-[600px]">
+        <!-- This wrapper ensures content is vertically centered when there's space -->
+        <div class="flex-1 flex flex-col px-4 sm:px-8 py-8 md:py-12">
+            <div class="flex-1"></div> <!-- Pushes content down -->
+            
+            <div id="slide-container" class="w-full max-w-5xl mx-auto">
+                <!-- Slides will be injected here via JavaScript -->
+            </div>
+            
+            <div class="flex-1"></div> <!-- Pushes content up -->
+        </div>
+    </main>
+
+    <!-- Footer Navigation -->
+    <footer class="p-6 sm:px-8 z-20 flex-none bg-black/20 backdrop-blur-md border-t border-white/5">
+        <div class="w-full max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+            
+            <!-- Left spacer: Invisible but helps reliably center the buttons on large screens -->
+            <div class="hidden sm:block sm:flex-1"></div>
+            
+            <!-- Center Navigation Buttons -->
+            <div class="flex items-center gap-4 order-2 sm:order-1 w-full sm:w-auto justify-between sm:justify-center sm:flex-none">
+                <button id="prev-btn" class="flex items-center gap-2 px-6 py-3 rounded-full font-medium transition-all bg-white/10 hover:bg-white/20 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed disabled:bg-white/5">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                    Prev
+                </button>
+                
+                <button id="next-btn" class="flex items-center gap-2 px-6 py-3 rounded-full font-medium transition-all bg-[#0131FF] hover:bg-[#0131FF]/80 shadow-lg shadow-[#0131FF]/30 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed disabled:bg-white/5 disabled:shadow-none">
+                    Next
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+            </div>
+
+            <!-- Right Progress Indicator -->
+            <div class="flex flex-col items-center sm:items-end order-1 sm:order-2 w-full sm:w-auto sm:flex-1">
+                <span id="progress-text" class="text-sm font-medium tracking-wider mb-2"></span>
+                <div class="w-full sm:w-56 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-[#FF6217] to-[#9921FE] transition-all duration-500 ease-out" style="width: 0%;"></div>
+                </div>
+            </div>
+
+        </div>
+    </footer>
+
+    <script>
+        const discoveryQuestions = [
+            {
+                id: 1,
+                question: "As you select a platform, how are you ensuring that the identity architecture won't require a total \"rip and replace\" as your use cases grow?",
+                blueprint: "Roadmap & Strategy",
+                emoji: "🗺️",
+                framework: "Before Scenario / Negative Consequence",
+                takeaway: "Use this to highlight the technical debt of rigid systems. By framing the <span style='background:rgba(1, 49, 255,.6);font-weight:bold;'>'Roadmap & Strategy'</span> around the negative consequence of a costly rip-and-replace, you position Okta as the future-proof foundation they need."
+            },
+            {
+                id: 2,
+                question: "If an audit happened tomorrow, how much manual effort would it take to prove who authorized every action taken by an agent?",
+                blueprint: "Where are my agents?",
+                emoji: "📍",
+                framework: "Before Scenario / Negative Consequence",
+                takeaway: "Leverage audits to expose their lack of visibility. When they can't answer <span style='background:rgba(1, 49, 255,.6);font-weight:bold;'>'Where are my agents?'</span> during an audit, it highlights a severe negative consequence. Position Okta as the way to ensure compliance."
+            },
+            {
+                id: 3,
+                question: "Beyond the security risk, what is the impact on your operational budget when \"Shadow AI\" agents create redundant costs across departments?",
+                blueprint: "Where are my agents?",
+                emoji: "📍",
+                framework: "Before Scenario / Negative Consequence",
+                takeaway: "Shift the conversation from pure security to budget impact. If they don't know <span style='background:rgba(1, 49, 255,.6);font-weight:bold;'>'Where are my agents?'</span>, the negative consequence is that 'Shadow AI' could be silently draining their resources."
+            },
+            {
+                id: 4,
+                question: "How are you managing \"connection sprawl\" to ensure that a breach in a third-party SaaS doesn't grant an agent a backdoor into your core data?",
+                subtext: "*Note: \"connection sprawl\" refers to the rapid, often unmanaged growth of integrations between AI agents and various third-party SaaS or ISV products.",
+                blueprint: "What can they connect to?",
+                emoji: "🧩",
+                framework: "Before Scenario / Negative Consequence",
+                takeaway: "Help the prospect realize their attack surface is expanding. If they can't control <span style='background:rgba(1, 49, 255,.6);font-weight:bold;'>'What can they connect to?'</span>, use this before scenario to emphasize the negative consequence of threat actors moving laterally through third-party integrations."
+            },
+            {
+                id: 5,
+                question: "What is the business impact if an agent inadvertently performs a high-value transaction—like a wire transfer—based on a spoofed user session?",
+                blueprint: "What can they do?",
+                emoji: "⚡",
+                framework: "Before Scenario / Negative Consequence",
+                takeaway: "Guide the customer to quantify the financial risk of failing to restrict <span style='background:rgba(1, 49, 255,.6);font-weight:bold;'>'What can they do?'</span>. Paint a picture of the negative consequences of spoofed transactions to build a strong business case for strong session validation."
+            },
+            {
+                id: 6,
+                question: "How is your AI roadmap tied to specific business outcomes and what’s the risk to those goals if you can’t scale securely?",
+                blueprint: "Roadmap & Strategy",
+                emoji: "🗺️",
+                framework: "After Scenario / Positive Business Outcomes",
+                takeaway: "Pivot the conversation toward positive business outcomes. Show how aligning Okta with their <span style='background:rgba(1, 49, 255,.6);font-weight:bold;'>'Roadmap & Strategy'</span> creates an after scenario where security isn't a roadblock, but a foundational enabler for AI innovation."
+            },
+            {
+                id: 7,
+                question: "By moving away from static keys to automated token rotation, how much would that reduce your team’s manual security workload?",
+                blueprint: "What can they connect to?",
+                emoji: "🧩",
+                framework: "After Scenario / Positive Business Outcomes",
+                takeaway: "Use this question to quantify productivity gains. By securing <span style='background:rgba(1, 49, 255,.6);font-weight:bold;'>'What can they connect to?'</span> via automated rotation, you can clearly map the positive business outcomes: engineering time saved and human error reduced in the after scenario."
+            },
+            {
+                id: 8,
+                question: "In the event of a compromised agent, do you have a \"kill switch\" that can revoke access instantly across all systems without taking down your entire infrastructure?",
+                blueprint: "What can they do?",
+                emoji: "⚡",
+                framework: "After Scenario / Positive Business Outcomes",
+                takeaway: "Focus on operational resilience. By discussing <span style='background:rgba(1, 49, 255,.6);font-weight:bold;'>'What can they do?'</span> through the lens of a precise kill switch, you lead the prospect to a critical positive business outcome: instant breach containment and assured continuity in the after scenario."
+            }
+        ];
+
+        let currentSlide = 0;
+        let previousSlide = 0;
+        const totalSlides = discoveryQuestions.length + 1; // +1 for the recap slide
+
+        // DOM Elements
+        const slideContainer = document.getElementById('slide-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const recapBtn = document.getElementById('recap-btn');
+        const progressText = document.getElementById('progress-text');
+        const progressBar = document.getElementById('progress-bar');
+
+        // Functions
+        function renderSlide() {
+            // Force reflow to restart animation
+            slideContainer.innerHTML = ''; 
+            
+            // Scroll back to the top of the window when changing slides
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            if (currentSlide < discoveryQuestions.length) {
+                const q = discoveryQuestions[currentSlide];
+                const subtextHtml = q.subtext ? `<p class="text-sm md:text-base text-[#FBFBFA]/70 italic mb-8">${q.subtext}</p>` : '';
+                
+                slideContainer.innerHTML = `
+                    <div class="glass-panel rounded-3xl p-8 sm:p-12 md:p-16 shadow-2xl slide-enter relative overflow-hidden">
+                        <div class="absolute -top-24 -right-24 w-64 h-64 bg-[#FF6217] rounded-full mix-blend-screen filter blur-[80px] opacity-40 pointer-events-none"></div>
+                        <div class="relative z-10">
+                            <div class="flex flex-wrap gap-3 mb-8">
+                                <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0131FF]/80 border border-[#0131FF] text-xs font-semibold tracking-wide shadow-lg">
+                                    <span class="text-white/70 font-normal">Blueprint:</span>
+                                    <span>${q.emoji}</span>
+                                    ${q.blueprint}
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-xs font-semibold tracking-wide text-[#FBFBFA] shadow-lg">
+                                    <span class="text-white/70 font-normal">Value Framework:</span>
+                                    ${q.framework}
+                                </span>
+                            </div>
+                            
+                            <div class="relative">
+                                <span class="absolute -top-8 -left-4 sm:-top-12 sm:-left-6 text-[6rem] sm:text-[8rem] md:text-[10rem] font-serif text-white/10 leading-none select-none pointer-events-none z-0">
+                                    &ldquo;
+                                </span>
+                                <h1 class="font-serif text-xl sm:text-2xl md:text-3xl leading-tight md:leading-snug mb-4 relative z-10">
+                                    ${q.question}
+                                </h1>
+                            </div>
+                            
+                            ${subtextHtml}
+                            <div class="mt-12 p-6 md:p-8 bg-black/20 border-l-4 border-[#FF6217] rounded-r-2xl shadow-inner relative z-10">
+                                <h3 class="text-[#FF6217] font-bold text-sm tracking-widest uppercase mb-2">Key Takeaway</h3>
+                                <p class="text-base md:text-lg text-white/90">
+                                    ${q.takeaway}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Render Recap Slide
+                const listItems = discoveryQuestions.map((q, idx) => `
+                    <div class="bg-white/5 border border-white/10 p-5 rounded-xl hover:bg-white/10 transition-colors flex flex-col md:flex-row gap-4 md:items-center cursor-pointer" onclick="goToSlide(${idx})">
+                        <div class="flex-shrink-0 w-8 h-8 rounded-full bg-[#0131FF]/50 flex items-center justify-center font-bold text-sm">
+                            ${q.id}
+                        </div>
+                        <div class="flex-grow">
+                            <p class="text-sm md:text-base font-medium line-clamp-2">"${q.question}"</p>
+                        </div>
+                        <div class="flex flex-shrink-0 gap-2 md:flex-col md:items-end">
+                            <span class="text-xs bg-black/30 px-3 py-1 rounded-full whitespace-nowrap">
+                                ${q.emoji} ${q.blueprint}
+                            </span>
+                        </div>
+                    </div>
+                `).join('');
+
+                slideContainer.innerHTML = `
+                    <div class="glass-panel rounded-3xl p-8 sm:p-12 shadow-2xl slide-enter">
+                        <h2 class="font-serif text-3xl md:text-4xl mb-6">Discovery Questions Recap</h2>
+                        <div class="space-y-4">
+                            ${listItems}
+                        </div>
+                    </div>
+                `;
+            }
+
+            updateUI();
+        }
+
+        function updateUI() {
+            // Update Buttons
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+
+            if(currentSlide === totalSlides - 1) {
+                nextBtn.classList.remove('bg-[#0131FF]');
+                nextBtn.classList.add('bg-white/5');
+            } else {
+                nextBtn.classList.add('bg-[#0131FF]');
+                nextBtn.classList.remove('bg-white/5');
+            }
+
+            // Update Recap Toggle Button
+            const recapText = document.getElementById('recap-text');
+            if (currentSlide === totalSlides - 1) {
+                recapText.innerText = 'Back to Slide';
+            } else {
+                recapText.innerText = 'View All Questions';
+            }
+
+            // Update Progress
+            progressText.innerText = currentSlide < discoveryQuestions.length ? `Question ${currentSlide + 1} of ${discoveryQuestions.length}` : 'Recap';
+            progressBar.style.width = `${((currentSlide) / (totalSlides - 1)) * 100}%`;
+        }
+
+        // Exposed globally for the inline onclick in the recap slide
+        window.goToSlide = function(index) {
+            currentSlide = index;
+            renderSlide();
+        };
+
+        // Event Listeners
+        nextBtn.addEventListener('click', () => {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                renderSlide();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentSlide > 0) {
+                currentSlide--;
+                renderSlide();
+            }
+        });
+
+        recapBtn.addEventListener('click', () => {
+            if (currentSlide === totalSlides - 1) {
+                currentSlide = previousSlide;
+            } else {
+                previousSlide = currentSlide;
+                currentSlide = totalSlides - 1;
+            }
+            renderSlide();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space') {
+                e.preventDefault(); // Prevent page scroll on space
+                if (currentSlide < totalSlides - 1) {
+                    currentSlide++;
+                    renderSlide();
+                }
+            }
+            if (e.key === 'ArrowLeft') {
+                if (currentSlide > 0) {
+                    currentSlide--;
+                    renderSlide();
+                }
+            }
+        });
+
+        // Initialize First Slide
+        renderSlide();
+
+    </script>
+</body>
+</html>

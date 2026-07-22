@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Study Components</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- GLOBAL VARIABLES & STYLES --- */
+        :root {
+            --primary: #3f59e4;
+            --tint: #eceefc;
+            --secondary-1: #B49BFC;
+            --secondary-2: #B1E4DE;
+            --border: #4CB7A3;
+            --black: #000000;
+            --white: #ffffff;
+            --medium-grey: #888888;
+            --bg-page: #f9f9fb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+            background: transparent;
+            color: var(--black);
+            line-height: 1.6;
+            padding: 4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        h2.demo-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--primary);
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--tint);
+            padding-bottom: 0.5rem;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 900px;
+            /*background: var(--white);*/
+            padding: 2rem;
+            border-radius: 12px;
+            /*box-shadow: 0 4px 20px rgba(0,0,0,0.05);*/
+        }
+
+        /* Common Case Study Elements */
+        .cs-industry-badge {
+            display: inline-block;
+            background-color: var(--secondary-1);
+            color: var(--black);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            margin-bottom: 0.5rem;
+        }
+
+        .cs-company {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .cs-section {
+            margin-bottom: 1rem;
+        }
+
+        .cs-section h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--medium-grey);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .cs-results {
+            background-color: var(--secondary-2);
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--border);
+            margin-top: 1.5rem;
+        }
+
+        .cs-results h4 {
+            color: var(--black);
+        }
+
+        /* =========================================
+           FLEX CARDS & MODAL
+           ========================================= */
+        .flex-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .cs-card {
+            background-color: var(--white);
+            border: 1px solid var(--tint);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 240px; /* Reduced basis to comfortably fit 3 cards in a row */
+            max-width: 400px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        /*
+        .cs-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(63, 89, 228, 0.1);
+            border-color: var(--secondary-1);
+        } */
+
+        .card-expand-btn {
+            margin-top: auto;
+            background-color: var(--tint);
+            color: var(--primary);
+            border: none;
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            width: 100%;
+        }
+
+        .card-expand-btn:hover {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 12px;
+            padding: 2.5rem;
+            position: relative;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--medium-grey);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: var(--primary);
+        }
+        
+        .hidden-data {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- CASE STUDIES SECTION -->
+    <div class="demo-section">
+        
+        <div class="flex-container">
+        <!-- Start of Cards -->
+            <!-- Card 1 -->
+            <div class="cs-card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <div>
+                        <span class="cs-industry-badge">Tech</span><span class="cs-industry-badge">Finance</span>
+                        <h3 class="cs-company" style="margin-bottom:0.5rem;">EMEA Fintech Company:</h3>
+                    </div>
+                </div>
+                <p style="color:var(--medium-grey); margin-bottom: 1.5rem;">Okta slashed onboarding time by and lowered costs by automating universal session revocation to eliminate dangerous security lags across mixed Windows and Mac fleets.</p>
+                
+                <button class="card-expand-btn" onclick="openModal(this)">Read Proof Point</button>
+                
+                <!-- Hidden Content for Modal -->
+                <div class="hidden-data">
+                    <div class="cs-section">
+                        <h4>The Problem</h4>
+                        <p>Scaling security across mixed Windows and Mac fleets required manual intervention, causing dangerous lags between threat detection and session revocation, resulting in increased breach exposure.</p>
+                    </div>
+                    <div class="cs-section">
+                        <h4>The Solution</h4>
+                        <p>Deployed Identity Threat Protection (ITP) and SSF to trigger automated universal logouts based on real-time SentinelOne signals.</p>
+                    </div>
+                    <div class="cs-results">
+                        <h4>The Results</h4>
+                        <p>Lowered Costs while automating 80% of audit workflows, cutting onboarding time by 95%, and securing 30+ apps with Adaptive MFA.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- End of Card 1 -->
+
+            <!-- Card 2 -->
+             <div class="cs-card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <div>
+                        <span class="cs-industry-badge">Tech</span>
+                        <h3 class="cs-company" style="margin-bottom:0.5rem;">EMEA Tech Company</h3>
+                    </div>
+                </div>
+                <p style="color:var(--medium-grey); margin-bottom: 1.5rem;">Okta eliminated manual integration headaches and dramatically accelerated application onboarding by shifting from a rigid, legacy system to a flexible, self-service identity platform.</p>
+                
+                <button class="card-expand-btn" onclick="openModal(this)">Read Proof Point</button>
+                
+                <!-- Hidden Content for Modal -->
+                <div class="hidden-data">
+                    <div class="cs-section">
+                        <h4>The Problem</h4>
+                        <p>Legacy on-prem system was a growth bottleneck, requiring weeks of manual scripting for HR integrations and new application onboarding.</p>
+                    </div>
+                    <div class="cs-section">
+                        <h4>The Solution</h4>
+                        <p>Implemented Okta for “plug and play” HR integration and utilized the Okta Provider for Terraform to enable decentralized, self-service app onboarding.</p>
+                    </div>
+                    <div class="cs-results">
+                        <h4>The Results</h4>
+                        <p>Reduced app onboarding time from weeks to just 15 minutes and scaled to over 1,000 integrated apps while maintaining central visibility and control.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- End of Card 2 -->
+
+            <!-- Card 3 -->
+             <div class="cs-card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <div>
+                        <span class="cs-industry-badge">Tech</span>
+                        <h3 class="cs-company" style="margin-bottom:0.5rem;">EMEA IT Company</h3>
+                    </div>
+                </div>
+                <p style="color:var(--medium-grey); margin-bottom: 1.5rem;">Okta dramatically lowered operational costs and redirected thousands of engineering hours back to core innovation by automating identity management, eliminating the need for complex, error-prone scripting.</p>
+                
+                <button class="card-expand-btn" onclick="openModal(this)">Read Proof Point</button>
+                
+                <!-- Hidden Content for Modal -->
+                <div class="hidden-data">
+                    <div class="cs-section">
+                        <h4>The Problem</h4>
+                        <p>Managing identity through fragmented scripts (Ruby, Perl, Bash) created an error-prone, high-maintenance environment that diverted engineering focus from core business innovation.</p>
+                    </div>
+                    <div class="cs-section">
+                        <h4>The Solution</h4>
+                        <p>Retired legacy integrations in favor of Okta Workflows, deploying custom connectors to provide auditable, visible logging for highly regulated environments.</p>
+                    </div>
+                    <div class="cs-results">
+                        <h4>The Results</h4>
+                        <p>Saved 6,502 engineering hours and €337,619 annually by automating manual processes, with an additional €23,365 saved by automating accounting tasks.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- End of Card 3 -->
+
+            <!-- Card 4 -->
+             <div class="cs-card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <div>
+                        <span class="cs-industry-badge">Tech</span>
+                        <h3 class="cs-company" style="margin-bottom:0.5rem;">APJ ProServ Company</h3>
+                    </div>
+                </div>
+                <p style="color:var(--medium-grey); margin-bottom: 1.5rem;">Okta established a modernized security posture that automated 95% of manual IT onboarding tasks, accelerated application deployment, and secured a massive global workforce while significantly reducing support needs.</p>
+                
+                <button class="card-expand-btn" onclick="openModal(this)">Read Proof Point</button>
+                
+                <!-- Hidden Content for Modal -->
+                <div class="hidden-data">
+                    <div class="cs-section">
+                        <h4>The Problem</h4>
+                        <p>Rapid global expansion and a reliance on legacy on-prem infrastructure created security gaps and heavy manual burden on IT to manage access for a massive, distributed workforce.</p>
+                    </div>
+                    <div class="cs-section">
+                        <h4>The Solution</h4>
+                        <p>Modernized security posture by deploying Okta as a cloud-first identity standard to centralize access control and automate high-risk lifecycle events across their global application stack.</p>
+                    </div>
+                    <div class="cs-results">
+                        <h4>The Results</h4>
+                        <p>Eliminated 95% of manual HR-to-IT onboarding tasks; achieved over 80% faster app deployment times; secured 120K users across multiple countries in just 2 months while avoiding 450 support tickets per week.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- End of Card 4 -->
+
+            <!-- Card 5 -->
+             <div class="cs-card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <div>
+                        <span class="cs-industry-badge">Telecom</span>
+                        <h3 class="cs-company" style="margin-bottom:0.5rem;">Australian Telco Company</h3>
+                    </div>
+                </div>
+                <p style="color:var(--medium-grey); margin-bottom: 1.5rem;">Okta consolidated fragmented, high-risk identity systems onto a unified platform, achieving substantial cost savings, dramatically faster user authentication, and full compliance.</p>
+                
+                <button class="card-expand-btn" onclick="openModal(this)">Read Proof Point</button>
+                
+                <!-- Hidden Content for Modal -->
+                <div class="hidden-data">
+                    <div class="cs-section">
+                        <h4>The Problem</h4>
+                        <p>Fragmented identity tools (CA, Oracle, SailPoint, RSA) created siloed visibility, high TCO, and “showstopper” risks for 60k+ users.</p>
+                    </div>
+                    <div class="cs-section">
+                        <h4>The Solution</h4>
+                        <p>Consolidated internal/external identities onto Okta’s platform (OIG + FastPass) to orchestrate AM, IGA, and PAM across SaaS and on-prem.</p>
+                    </div>
+                    <div class="cs-results">
+                        <h4>The Results</h4>
+                        <p>Saved $500k–$1M/yr in debt , cut MFA time from 45s to 5s , and achieved ASD Essential 8 L2 compliance.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- End of Card 5 -->
+
+
+
+    <!-- End of Cards -->
+        </div>
+    </div>
+
+    <!-- Global Modal Structure -->
+    <div id="caseStudyModal" class="modal-overlay" onclick="closeModalOnOutsideClick(event)">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div id="modalBody">
+                <!-- Dynamic content gets injected here via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS FOR INTERACTIVITY -->
+    <script>
+        // --- Modal Card Logic ---
+        const modalOverlay = document.getElementById('caseStudyModal');
+        const modalBody = document.getElementById('modalBody');
+
+        function openModal(btn) {
+            // Find the hidden data inside the same card
+            const card = btn.closest('.cs-card');
+            const hiddenData = card.querySelector('.hidden-data').innerHTML;
+            
+            // Inject into modal and show
+            modalBody.innerHTML = hiddenData;
+            modalOverlay.classList.add('active');
+            
+            // Prevent background scrolling while modal is open
+            document.body.style.overflow = 'hidden'; 
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+            
+            // Restore background scrolling
+            document.body.style.overflow = 'auto'; 
+        }
+
+        function closeModalOnOutsideClick(event) {
+            // Only close if clicking the dark overlay, not the content box
+            if (event.target === modalOverlay) {
+                closeModal();
+            }
+        }
+
+        // Close modal on Escape key press
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && modalOverlay.classList.contains('active')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

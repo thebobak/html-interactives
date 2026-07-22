@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ungoverned Agents Risk Sorter | Okta</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        okta: {
+                            navy: '#00033E',
+                            blue300: '#0131FF',
+                            blue200: '#7398FF',
+                            neutral100: '#FBFBFA',
+                            neutral200: '#ECE8E4',
+                            neutral300: '#E0DAD2',
+                            orange300: '#FF6217',
+                            purple300: '#9921FE'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['DM Sans', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap');
+        
+        body { font-family: 'DM Sans', sans-serif; }
+        
+        /* Drag and Drop Styles */
+        .draggable-item {
+            cursor: grab;
+            transition: transform 0.1s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .draggable-item:active { cursor: grabbing; }
+        .draggable-item.dragging {
+            opacity: 0.6;
+            transform: scale(0.98);
+        }
+        .dropzone {
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .dropzone.drag-over {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.8);
+            border-radius: 0.5rem;
+        }
+        
+        /* State Styles */
+        .item-correct {
+            border-color: #10B981 !important; /* Green */
+            background-color: #D1FAE5 !important;
+            cursor: default;
+        }
+        .item-incorrect {
+            border-color: #FF6217 !important; /* Okta Orange 300 */
+            background-color: #FFE4D6 !important;
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-okta-navy via-okta-blue300 to-okta-orange300 text-white min-h-screen flex flex-col">
+
+    <!-- Main Game Area -->
+    <main class="flex-grow max-w-7xl mx-auto w-full p-4 flex flex-col lg:flex-row gap-6">
+        
+        <!-- Left Column: Controls & Bank -->
+        <div class="w-full lg:w-1/3 flex flex-col gap-4">
+            <!-- Controls -->
+            <div class="flex flex-wrap gap-2">
+                <button id="btn-submit" class="bg-white text-okta-blue300 hover:bg-okta-neutral200 font-semibold py-1.5 px-4 text-sm rounded-full shadow transition-colors" onclick="checkAnswers()">
+                    Check Answers
+                </button>
+                <button id="btn-reset" class="border-2 border-white hover:bg-white/10 text-white font-semibold py-1.5 px-4 text-sm rounded-full transition-colors" onclick="hardReset()">
+                    Clear and Start Over
+                </button>
+            </div>
+
+            <!-- Bank (Draggable Items Origin) -->
+            <div class="bg-white/20 backdrop-blur-md text-white rounded-xl border border-white/30 p-4 shadow-lg flex-grow">
+                <h2 class="text-xs font-bold text-white/80 uppercase tracking-wider mb-2">Customer Quotes</h2>
+                <div id="bank" class="dropzone flex flex-col gap-2 min-h-[100px]" data-bucket="bank">
+                    <!-- Items injected via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Dropzones (Buckets) -->
+        <div class="w-full lg:w-2/3 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Bucket 1 -->
+            <div class="flex flex-col bg-black/20 backdrop-blur-md border border-white/10 shadow-inner rounded-xl overflow-hidden">
+                <div class="p-3 border-b border-white/10">
+                    <h3 class="font-bold text-base text-white/90">1. Shadow IT Connections</h3>
+                </div>
+                <div id="bucket-1" class="dropzone flex-grow p-3 flex flex-col gap-2 min-h-[150px]" data-bucket="shadow-it"></div>
+            </div>
+
+            <!-- Bucket 2 -->
+            <div class="flex flex-col bg-black/20 backdrop-blur-md border border-white/10 shadow-inner rounded-xl overflow-hidden">
+                <div class="p-3 border-b border-white/10">
+                    <h3 class="font-bold text-base text-white/90">2. Overprivileged Access</h3>
+                </div>
+                <div id="bucket-2" class="dropzone flex-grow p-3 flex flex-col gap-2 min-h-[150px]" data-bucket="overprivileged"></div>
+            </div>
+
+            <!-- Bucket 3 -->
+            <div class="flex flex-col bg-black/20 backdrop-blur-md border border-white/10 shadow-inner rounded-xl overflow-hidden">
+                <div class="p-3 border-b border-white/10">
+                    <h3 class="font-bold text-base text-white/90">3. No User Context</h3>
+                </div>
+                <div id="bucket-3" class="dropzone flex-grow p-3 flex flex-col gap-2 min-h-[150px]" data-bucket="no-context"></div>
+            </div>
+
+            <!-- Bucket 4 -->
+            <div class="flex flex-col bg-black/20 backdrop-blur-md border border-white/10 shadow-inner rounded-xl overflow-hidden">
+                <div class="p-3 border-b border-white/10">
+                    <h3 class="font-bold text-base text-white/90">4. No Audit Trail</h3>
+                </div>
+                <div id="bucket-4" class="dropzone flex-grow p-3 flex flex-col gap-2 min-h-[150px]" data-bucket="no-audit"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Container -->
+    <div id="game-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-okta-navy/60 backdrop-blur-sm opacity-0 hidden transition-opacity duration-300">
+        <!-- Modal Box -->
+        <div class="bg-white text-okta-navy rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4 transform scale-95 transition-transform duration-300" id="modal-content">
+            <h2 id="modal-title" class="text-2xl font-bold mb-3"></h2>
+            <p id="modal-message" class="text-gray-600 mb-8 leading-relaxed"></p>
+            <div id="modal-buttons" class="flex justify-end gap-3 flex-wrap">
+                <!-- Buttons injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Data Source ---
+        const riskData = {
+            "shadow-it": [
+                "Our employees <strong>self-provision</strong> agent connections without approval.",
+                "Our agents are being registered <strong>anonymously</strong>.",
+                "Our IT team has <strong>no visibility</strong> into agent-to-tool access.",
+                "When an employee leaves, their agent connections <strong>persist and stay active</strong>.",
+                "We have <strong>no lifecycle tie</strong> between user and agent identity."
+            ],
+            "overprivileged": [
+                "We're relying on broad, <strong>static permissions</strong> from shared accounts.",
+                "Our scopes <strong>can’t adjust</strong> per task and there is no dynamic escalation.",
+                "Our tokens <strong>persist weeks</strong> after a task completes.",
+                "For us, revoking one agent means <strong>revoking shared accounts for all</strong>.",
+                "We have hundreds of scope changes per hour and our <strong>approvals can’t keep up</strong>."
+            ],
+            "no-context": [
+                "Our agents authenticate as <strong>service accounts</strong>, not as actual users.",
+                "Our downstream apps <strong>can't enforce user-level permissions</strong>.",
+                "Our agent output often includes <strong>data the audience shouldn't see</strong>.",
+                "The <strong>user identity is lost</strong> at each hop in our delegation chain.",
+                "Our sub-agents might be <strong>inheriting full permissions</strong> from the primary agent."
+            ],
+            "no-audit": [
+                "All our agent actions are logged under a shared service account, making them <strong>untraceable</strong>.",
+                "We <strong>can't attribute actions</strong> to a specific user or agent.",
+                "Our agent throughput completely <strong>overwhelms human-scale audits</strong>.",
+                "Our <strong>stale tokens</strong> stay active.",
+                "Our regulatory audits can fail because we have <strong>no provable chain of custody</strong>."
+            ]
+        };
+
+        // --- Game State ---
+        let activeItems = [];
+        let totalItems = 0;
+
+        // --- Utility Functions ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function openModal(title, message, buttons) {
+            document.getElementById('modal-title').innerHTML = title;
+            document.getElementById('modal-message').innerHTML = message;
+            
+            const btnContainer = document.getElementById('modal-buttons');
+            btnContainer.innerHTML = '';
+            
+            buttons.forEach(btn => {
+                const buttonEl = document.createElement('button');
+                buttonEl.className = btn.className || 'bg-okta-blue300 hover:bg-blue-800 text-white font-semibold py-2 px-6 rounded-full shadow transition-colors';
+                buttonEl.textContent = btn.text;
+                buttonEl.onclick = () => {
+                    if (btn.onClick) btn.onClick();
+                    closeModal();
+                };
+                btnContainer.appendChild(buttonEl);
+            });
+            
+            const modal = document.getElementById('game-modal');
+            const content = document.getElementById('modal-content');
+            modal.classList.remove('hidden');
+            // Force reflow
+            void modal.offsetWidth;
+            modal.classList.remove('opacity-0');
+            content.classList.remove('scale-95');
+            content.classList.add('scale-100');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('game-modal');
+            const content = document.getElementById('modal-content');
+            modal.classList.add('opacity-0');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // --- Game Initialization ---
+        function initGame(showModal = true) {
+            const bank = document.getElementById('bank');
+            bank.innerHTML = '';
+            document.querySelectorAll('.bucket.dropzone, #bucket-1, #bucket-2, #bucket-3, #bucket-4').forEach(b => b.innerHTML = '');
+            
+            document.getElementById('btn-submit').classList.remove('hidden');
+            
+            if (showModal !== false) {
+                openModal(
+                    "Welcome!", 
+                    "Drag and drop each item from the bank into its corresponding risk category. Click <strong>Check Answers</strong> when you are done to see how you did!",
+                    [{ text: "Start Game" }]
+                );
+            }
+
+            activeItems = [];
+
+            // Randomly select 2 examples from each category
+            for (const [bucketId, examples] of Object.entries(riskData)) {
+                const shuffledExamples = shuffleArray([...examples]);
+                const selected = shuffledExamples.slice(0, 2); // Pick 2
+                
+                selected.forEach(text => {
+                    activeItems.push({
+                        id: 'item-' + Math.random().toString(36).substr(2, 9),
+                        text: text,
+                        correctBucket: bucketId
+                    });
+                });
+            }
+
+            // Shuffle the final selection to randomize order in the bank
+            activeItems = shuffleArray(activeItems);
+            totalItems = activeItems.length;
+
+            // Render items in bank
+            activeItems.forEach(item => {
+                const el = document.createElement('div');
+                el.id = item.id;
+                el.className = 'draggable-item bg-white border-2 border-okta-blue200 rounded-xl rounded-bl-none p-3 text-xs shadow-md hover:shadow-lg w-full text-okta-navy select-none relative overflow-hidden';
+                el.setAttribute('draggable', 'true');
+                el.setAttribute('data-correct-bucket', item.correctBucket);
+                el.innerHTML = `
+                    <span class="absolute -top-2 -left-1 text-6xl text-okta-blue300/10 font-serif leading-none select-none pointer-events-none">&ldquo;</span>
+                    <div class="relative z-10 italic font-medium leading-relaxed">
+                        "${item.text}"
+                    </div>
+                `;
+                
+                // Drag Events
+                el.addEventListener('dragstart', handleDragStart);
+                el.addEventListener('dragend', handleDragEnd);
+                
+                bank.appendChild(el);
+            });
+        }
+
+        // --- Drag and Drop Handlers ---
+        function handleDragStart(e) {
+            if (this.classList.contains('item-correct')) {
+                e.preventDefault(); // Prevent dragging if locked/correct
+                return;
+            }
+            this.classList.add('dragging');
+            e.dataTransfer.setData('text/plain', this.id);
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+        }
+
+        // Setup Dropzones
+        const dropzones = document.querySelectorAll('.dropzone');
+        dropzones.forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault(); // Necessary to allow dropping
+                e.dataTransfer.dropEffect = 'move';
+                const draggingItem = document.querySelector('.dragging');
+                if (draggingItem) {
+                    zone.classList.add('drag-over');
+                }
+            });
+
+            zone.addEventListener('dragleave', e => {
+                zone.classList.remove('drag-over');
+            });
+
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                
+                const itemId = e.dataTransfer.getData('text/plain');
+                const item = document.getElementById(itemId);
+                
+                if (item && !item.classList.contains('item-correct')) {
+                    // Prevent dropping into another card, force appending to the dropzone
+                    const targetZone = e.target.closest('.dropzone');
+                    if (targetZone) {
+                        // Remove previous validation styling if moving item again
+                        item.classList.remove('item-incorrect');
+                        targetZone.appendChild(item);
+                    }
+                }
+            });
+        });
+
+        // --- Game Logic ---
+        function checkAnswers() {
+            const bank = document.getElementById('bank');
+            if (bank.children.length > 0) {
+                openModal(
+                    "Hold on!", 
+                    "Please sort all items into the buckets before checking answers.", 
+                    [{ text: "Got it" }]
+                );
+                return;
+            }
+
+            let correctCount = 0;
+            const items = document.querySelectorAll('.draggable-item');
+
+            items.forEach(item => {
+                const currentBucket = item.parentElement.getAttribute('data-bucket');
+                const correctBucket = item.getAttribute('data-correct-bucket');
+
+                item.classList.remove('item-incorrect', 'item-correct');
+
+                if (currentBucket === correctBucket) {
+                    item.classList.add('item-correct');
+                    item.setAttribute('draggable', 'false'); // Lock correct items
+                    correctCount++;
+                } else {
+                    item.classList.add('item-incorrect');
+                }
+            });
+
+            if (correctCount === totalItems) {
+                openModal(
+                    "Excellent!", 
+                    "You've correctly identified all risks and sorted every item perfectly.", 
+                    [{ 
+                        text: "Clear and Start Over", 
+                        className: "bg-okta-blue300 hover:bg-blue-800 text-white font-semibold py-2 px-6 rounded-full shadow transition-colors",
+                        onClick: () => hardReset() 
+                    }]
+                );
+                document.getElementById('btn-submit').classList.add('hidden');
+            } else {
+                openModal(
+                    "Keep Going!", 
+                    `You got ${correctCount} out of ${totalItems} correct. Incorrect items will be returned to the bank.`, 
+                    [{ 
+                        text: "Try Again", 
+                        className: "bg-okta-orange300 hover:bg-orange-700 text-white font-semibold py-2 px-6 rounded-full shadow transition-colors",
+                        onClick: () => tryAgain() 
+                    }]
+                );
+                document.getElementById('btn-submit').classList.add('hidden');
+            }
+        }
+
+        function tryAgain() {
+            const bank = document.getElementById('bank');
+            const incorrectItems = document.querySelectorAll('.item-incorrect');
+            
+            incorrectItems.forEach(item => {
+                // Remove incorrect styling
+                item.classList.remove('item-incorrect');
+                // Move back to bank
+                bank.appendChild(item);
+            });
+
+            document.getElementById('btn-submit').classList.remove('hidden');
+        }
+
+        function hardReset() {
+            initGame(false);
+        }
+
+        // --- Initialize on load ---
+        window.addEventListener('DOMContentLoaded', initGame);
+
+    </script>
+</body>
+</html>

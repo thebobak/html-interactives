@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorting Activity</title>
+    <style>
+        /* Import requested fonts with fallbacks */
+        @import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=DM+Sans:wght@400;500;700&display=swap');
+
+        :root {
+            --primary: #144745;
+            --secondary-1: #E4FBCE; /* Lightest green */
+            --secondary-2: #B1E0BB; /* Mint green */
+            --secondary-3: #5B5A9E; /* Purple */
+            --accent-1: #F7EC89;    /* Yellow */
+            --accent-2: #F99792;    /* Pink/Salmon */
+            
+            --bg-color: transparent;
+            --text-main: #1A1A1A;
+            --text-light: #555555;
+            --border-light: #E0E0E0;
+            --font-main: 'Lato', 'DM Sans', sans-serif;
+            --radius: 12px;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --transition: all 0.2s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: transparent;
+        }
+
+        /* --- HEADER & PROGRESS --- */
+        .header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 28px;
+            margin-bottom: 15px;
+            font-weight: 900;
+        }
+
+        .progress-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Subway Progress Bar */
+        .subway-container {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0 30px 0;
+            width: 100%;
+        }
+
+        .subway-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background-color: var(--border-light);
+            z-index: 1;
+            transform: translateY(-50%);
+        }
+
+        .subway-line-fill {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            height: 4px;
+            background-color: var(--primary);
+            z-index: 1;
+            transform: translateY(-50%);
+            transition: width 0.3s ease;
+        }
+
+        .subway-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #fff;
+            border: 3px solid var(--border-light);
+            z-index: 2;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .subway-dot:hover:not(.disabled) {
+            transform: scale(1.2);
+        }
+
+        .subway-dot.completed {
+            border-color: var(--primary);
+            background-color: var(--secondary-2);
+        }
+
+        .subway-dot.active {
+            border-color: var(--primary);
+            background-color: var(--accent-1);
+            transform: scale(1.3);
+        }
+
+        .subway-dot.disabled {
+            cursor: not-allowed;
+        }
+
+        /* --- ACTIVE CARD --- */
+        .card-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .active-card {
+            background-color: #fff;
+            border: 2px solid var(--primary);
+            border-radius: var(--radius);
+            padding: 25px 35px 25px 25px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: var(--shadow);
+            cursor: grab;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.2s;
+        }
+
+        .active-card:active {
+            cursor: grabbing;
+        }
+
+        .active-card.dragging {
+            opacity: 0.5;
+            transform: scale(0.98);
+        }
+
+        .drag-handle {
+            position: absolute;
+            right: 15px;
+            top: 25px;
+            color: var(--border-light);
+        }
+
+        .card-title {
+            color: var(--primary);
+            font-size: 22px;
+            font-weight: 700;
+            padding-right: 30px;
+        }
+
+        .card-desc {
+            color: var(--text-light);
+            font-size: 16px;
+        }
+
+        .instruction {
+            text-align: center;
+            color: var(--secondary-3);
+            font-weight: 700;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        /* --- BUCKETS --- */
+        .buckets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .bucket {
+            border: 2px dashed #ccc;
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background-color: #fafafa;
+            position: relative;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bucket:hover {
+            border-color: var(--secondary-2);
+            background-color: rgba(177, 224, 187, 0.1); /* transparent secondary-2 */
+        }
+
+        .bucket.drag-over {
+            border-color: var(--primary);
+            background-color: var(--secondary-1);
+            transform: scale(1.02);
+        }
+
+        .bucket.selected {
+            border: 2px solid var(--primary);
+            background-color: var(--secondary-1);
+        }
+
+        .bucket-icon {
+            margin-bottom: 10px;
+            width: 40px;
+            height: 40px;
+            color: var(--primary);
+        }
+
+        .bucket-title {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        .selected-badge {
+            display: none;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--primary);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .bucket.selected .selected-badge {
+            display: flex;
+        }
+
+        /* --- CONTROLS --- */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: 2px solid var(--primary);
+            padding: 14px 30px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: var(--font-main);
+            transition: var(--transition);
+            min-width: 160px;
+            box-shadow: 0 4px 6px rgba(20, 71, 69, 0.2);
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: #0d302f;
+            border-color: #0d302f;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(20, 71, 69, 0.3);
+        }
+
+        .btn:disabled {
+            background-color: #cccccc;
+            border-color: #cccccc;
+            color: #777777;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--primary);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: var(--secondary-1);
+            color: var(--primary);
+        }
+
+        /* --- SUMMARY SCREEN --- */
+        .summary-screen {
+            display: none;
+        }
+
+        .summary-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .summary-header h2 {
+            color: var(--primary);
+            font-size: 26px;
+        }
+
+        .summary-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .summary-item {
+            background: #fff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .summary-item-title {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        .summary-item-desc {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            background-color: var(--secondary-2);
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .unassigned-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 600px) {
+            .buckets-grid {
+                grid-template-columns: 1fr;
+            }
+            .card-title {
+                font-size: 18px;
+            }
+            .subway-dot {
+                width: 14px;
+                height: 14px;
+                border-width: 2px;
+            }
+            .btn {
+                min-width: 120px;
+                padding: 12px 20px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <!-- MAIN ACTIVITY SCREEN -->
+    <div id="activity-screen">
+        <div class="header">
+            <h1>Sorting Activity</h1>
+            <div class="progress-wrapper">
+                <span id="progress-text">Item 1 of 15</span>
+            </div>
+            <div class="subway-container" id="subway-container">
+                <div class="subway-line"></div>
+                <div class="subway-line-fill" id="subway-line-fill"></div>
+                <!-- Dots injected via JS -->
+            </div>
+        </div>
+
+        <div class="instruction">
+            <p>Directions: Sort each lesson description from the Navigating School Inquiry into the categories (by dragging or clicking on the categories).</p><br><p>You may place a lesson into <strong style="text-decoration: underline;">more than one</strong> category.</p>
+            <hr style="border:1px solid var(--border-light); margin: 24px;">
+        </div>
+
+        <div class="card-container">
+            <div class="active-card" id="active-card" draggable="true">
+                <div class="drag-handle">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="9" cy="5" r="2"/><circle cx="15" cy="5" r="2"/>
+                        <circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/>
+                        <circle cx="9" cy="19" r="2"/><circle cx="15" cy="19" r="2"/>
+                    </svg>
+                </div>
+                <div class="card-title" id="card-title">Loading...</div>
+                <div class="card-desc" id="card-desc"></div>
+            </div>
+        </div>
+
+        <div class="buckets-grid" id="buckets-grid">
+            <!-- Buckets will be injected here via JS -->
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-secondary" id="btn-back" disabled>Back</button>
+            <button class="btn" id="btn-next" disabled>Next Item</button>
+        </div>
+    </div>
+
+    <!-- SUMMARY SCREEN -->
+    <div id="summary-screen" class="summary-screen">
+        <div class="summary-header">
+            <h2>Activity Complete!</h2>
+            <p>Here is a summary of how you categorized the items.</p>
+        </div>
+        <div class="summary-list" id="summary-list">
+            <!-- Summary items injected here -->
+        </div>
+        <div class="controls">
+            <button class="btn btn-secondary" id="btn-return">Return to Activity</button>
+            <button class="btn" id="btn-restart">Restart Activity</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    /**
+     * DATA DEFINITIONS
+     * Designed as JSON arrays to allow easy editing, future grading addition, etc.
+     */
+    const categoriesData = [
+        { 
+            id: "cat_exploration", 
+            name: "Exploration", 
+            icon: `<img src="img/exploration.svg">`
+        },
+        { 
+            id: "cat_dramatic", 
+            name: "Dramatic Play", 
+            icon: `<img src="img/dramatic-play.svg">`
+        },
+        { 
+            id: "cat_language", 
+            name: "Oral Language", 
+            icon: `<img src="img/oral-language.svg">`
+        },
+        { 
+            id: "cat_building", 
+            name: "Building/Making", 
+            icon: `<img src="img/building.svg">` 
+        },
+        { 
+            id: "cat_collaboration", 
+            name: "Collaboration", 
+            icon: `<img src="img/collaboration.svg">` 
+        },
+        { 
+            id: "cat_movement", 
+            name: "Movement", 
+            icon: `<img src="img/movement.svg">`
+        }
+    ];
+
+    const itemsData = [
+        { id: "item_1", title: "Hook: School's First Day", desc: "Students imagine the first day of school from the school's perspective and begin to generate ideas about their school community. Considering another point of view supports students in developing empathy and prompts an investigation of the places, people, and norms of school." },
+        { id: "item_2", title: "Generating Investigation Questions", desc: "Students are introduced to a modified version of the Question Formulation Technique (QFT) to generate Investigation Questions that will guide their exploration of how they can work together to make school a great place for everyone." },
+        { id: "item_3", title: "Identifying Helpers in the School", desc: "Students read a nonfiction text about school helpers to launch an investigation into the helpers in their own school. They begin to practice recognizing and forming questions in preparation for an interview." },
+        { id: "item_4", title: "Planning Interview Questions", desc: "Students prepare for an upcoming interview with a school helper. They learn how to identify questions that will help gather information. Then, they formulate interview questions that will help them learn how a specific school helper works to make school a great place." },
+        { id: "item_5", title: "Interviewing a School Helper", desc: "Students conduct a whole-class interview of a school helper to learn about that person's role and its importance to the community. They ask questions and evaluate the response, determining if a follow-up question is needed." },
+        { id: "item_6", title: "Appreciating School Helpers", desc: "Students reflect on the work of school helpers. They write a claim or draw a picture to demonstrate the value of a school helper's work by showing how the helper's contributions help make school a great place." },
+        { id: "item_7", title: "Responsible, Safe, Respectful", desc: "Students continue to investigate the many ways to be responsible, safe, and respectful at school. They learn how doing so helps make the school community better for all of its members." },
+        { id: "item_8", title: "Being Kind", desc: "Students discover an additional role they play at school: being kind. They identify ways that students can be kind and learn how being kind can feel good for themselves and for others." },
+        { id: "item_9", title: "Problems at School", desc: "Students investigate the types of conflicts that can arise at school, their possible causes, and the ways to avoid or solve them. They begin to strategize about how they can become problem solvers in the future, and even avoid problems before they arise." },
+        { id: "item_10", title: "Problem-Solving Skits", desc: "Students continue to investigate problem-solving strategies by generating their own problem scenarios and designing solutions. Then, they present their scenario skits for the class." },
+        { id: "item_11", title: "Being a Problem Solver", desc: "Students explore an imaginary problem involving a conflict among people at school and consider possible solutions. They develop a plan to coach someone to use a strategy to solve a problem." },
+        { id: "item_12", title: "Constructing the Inquiry Challenge Statement", desc: "Students transition from investigation to action. They consider the content they have explored, the relevant knowledge they have gained, and the questions they have asked to decide how to create an Inquiry Product that has an authentic impact." },
+        { id: "item_13", title: "Comparing Models to Develop Success Criteria", desc: "Students compare models of the products they will create, identifying specific elements that make these examples successful and generating ideas for Success Criteria that they can use to guide and evaluate their own work." },
+        { id: "item_14", title: "Generating Ideas for the Work", desc: "Students generate, evaluate, and select ideas for the content of their Inquiry Product." },
+        { id: "item_15", title: "Creating a Concept Drawing", desc: "Students use the ideas that they generated in the brainstorm session to create a concept drawing in order to plan its 3D form." }
+    ];
+
+    /**
+     * STATE MANAGEMENT
+     */
+    let currentItemIndex = 0;
+    let highestVisitedIndex = 0;
+    // userSelections format: { item_id: [category_id1, category_id2] }
+    let userSelections = {}; 
+
+    /**
+     * DOM ELEMENTS
+     */
+    const elActivityScreen = document.getElementById('activity-screen');
+    const elSummaryScreen = document.getElementById('summary-screen');
+    
+    const elProgressText = document.getElementById('progress-text');
+    const elSubwayContainer = document.getElementById('subway-container');
+    const elSubwayLineFill = document.getElementById('subway-line-fill');
+    
+    const elActiveCard = document.getElementById('active-card');
+    const elCardTitle = document.getElementById('card-title');
+    const elCardDesc = document.getElementById('card-desc');
+    
+    const elBucketsGrid = document.getElementById('buckets-grid');
+    const elBtnBack = document.getElementById('btn-back');
+    const elBtnNext = document.getElementById('btn-next');
+    const elSummaryList = document.getElementById('summary-list');
+    const elBtnRestart = document.getElementById('btn-restart');
+    const elBtnReturn = document.getElementById('btn-return');
+
+    /**
+     * INITIALIZATION
+     */
+    function init() {
+        // Build initial state obj
+        itemsData.forEach(item => {
+            userSelections[item.id] = [];
+        });
+
+        // Generate buckets HTML
+        elBucketsGrid.innerHTML = categoriesData.map(cat => `
+            <div class="bucket" data-id="${cat.id}">
+                <div class="bucket-icon">${cat.icon}</div>
+                <div class="bucket-title">${cat.name}</div>
+                <div class="selected-badge">✓</div>
+            </div>
+        `).join('');
+
+        // Generate subway dots
+        let dotsHTML = '';
+        itemsData.forEach((_, index) => {
+            dotsHTML += `<div class="subway-dot" data-index="${index}"></div>`;
+        });
+        elSubwayContainer.insertAdjacentHTML('beforeend', dotsHTML);
+
+        setupEventListeners();
+        loadItem(0);
+    }
+
+    /**
+     * RENDERING AND LOGIC
+     */
+    function loadItem(index) {
+        currentItemIndex = index;
+        if (index > highestVisitedIndex) highestVisitedIndex = index;
+        const item = itemsData[index];
+
+        // Update Card
+        elCardTitle.textContent = item.title;
+        elCardDesc.textContent = item.desc;
+
+        // Update Progress
+        const currentCount = index + 1;
+        const totalCount = itemsData.length;
+        
+        elProgressText.textContent = `Item ${currentCount} of ${totalCount}`;
+        
+        updateSubwayVisuals();
+
+        // Update Button States
+        elBtnBack.disabled = index === 0;
+
+        if (index === totalCount - 1) {
+            elBtnNext.textContent = "Finish Activity";
+        } else {
+            elBtnNext.textContent = "Next Item";
+        }
+
+        updateBucketVisuals();
+        validateNextButton();
+    }
+
+    function updateSubwayVisuals() {
+        const totalCount = itemsData.length;
+        const fillPercentage = (currentItemIndex / (totalCount - 1)) * 100;
+        elSubwayLineFill.style.width = `${fillPercentage}%`;
+
+        const dots = document.querySelectorAll('.subway-dot');
+        dots.forEach((dot, idx) => {
+            const itemId = itemsData[idx].id;
+            const hasSelections = userSelections[itemId] && userSelections[itemId].length > 0;
+            
+            // Reset classes
+            dot.className = 'subway-dot';
+            
+            if (idx === currentItemIndex) {
+                dot.classList.add('active');
+            } else if (hasSelections || idx <= highestVisitedIndex) {
+                if (hasSelections) dot.classList.add('completed');
+            } else {
+                dot.classList.add('disabled');
+            }
+        });
+    }
+
+    function toggleCategorySelection(categoryId) {
+        const itemId = itemsData[currentItemIndex].id;
+        const selectedCats = userSelections[itemId];
+
+        const catIndex = selectedCats.indexOf(categoryId);
+        if (catIndex === -1) {
+            // Add
+            selectedCats.push(categoryId);
+        } else {
+            // Remove
+            selectedCats.splice(catIndex, 1);
+        }
+
+        updateBucketVisuals();
+        validateNextButton();
+        updateSubwayVisuals(); // Update dot visually
+    }
+
+    function updateBucketVisuals() {
+        const itemId = itemsData[currentItemIndex].id;
+        const selectedCats = userSelections[itemId];
+
+        document.querySelectorAll('.bucket').forEach(bucketEl => {
+            const catId = bucketEl.getAttribute('data-id');
+            if (selectedCats.includes(catId)) {
+                bucketEl.classList.add('selected');
+            } else {
+                bucketEl.classList.remove('selected');
+            }
+            // Clear any drag-over artifacts
+            bucketEl.classList.remove('drag-over');
+        });
+    }
+
+    function validateNextButton() {
+        // Enforce at least one selection before moving on
+        const itemId = itemsData[currentItemIndex].id;
+        if (userSelections[itemId].length > 0) {
+            elBtnNext.disabled = false;
+        } else {
+            elBtnNext.disabled = true;
+        }
+    }
+
+    function goToPrevItem() {
+        if (currentItemIndex > 0) {
+            loadItem(currentItemIndex - 1);
+        }
+    }
+
+    function goToNextItem() {
+        if (currentItemIndex < itemsData.length - 1) {
+            loadItem(currentItemIndex + 1);
+        } else {
+            // End of activity, set bar to 100%
+            elSubwayLineFill.style.width = '100%';
+            setTimeout(showSummary, 400); // slight delay for progress bar animation
+        }
+    }
+
+    function showSummary() {
+        elActivityScreen.style.display = 'none';
+        elSummaryScreen.style.display = 'block';
+
+        const summaryHTML = itemsData.map((item, index) => {
+            const selectedCatIds = userSelections[item.id];
+            
+            let tagsHTML = '';
+            if (selectedCatIds.length === 0) {
+                tagsHTML = `<span class="unassigned-warning">Skipped / No Category</span>`;
+            } else {
+                tagsHTML = selectedCatIds.map(catId => {
+                    const catObj = categoriesData.find(c => c.id === catId);
+                    return `<span class="tag">${catObj.name}</span>`;
+                }).join('');
+            }
+
+            return `
+                <div class="summary-item">
+                    <div class="summary-item-title">${index + 1}. ${item.title}</div>
+                    <div class="summary-item-desc">${item.desc}</div>
+                    <div class="tags">${tagsHTML}</div>
+                </div>
+            `;
+        }).join('');
+
+        elSummaryList.innerHTML = summaryHTML;
+    }
+
+    function restartActivity() {
+        // Reset state
+        itemsData.forEach(item => {
+            userSelections[item.id] = [];
+        });
+        highestVisitedIndex = 0;
+        
+        elSummaryScreen.style.display = 'none';
+        elActivityScreen.style.display = 'block';
+        
+        loadItem(0);
+    }
+
+    function returnToActivity() {
+        elSummaryScreen.style.display = 'none';
+        elActivityScreen.style.display = 'block';
+        // Go back to the last viewed item, which allows the user to click the "Finish Activity" button again or navigate backward
+        loadItem(currentItemIndex);
+    }
+
+    /**
+     * EVENT LISTENERS (Drag & Drop + Click Fallback)
+     */
+    function setupEventListeners() {
+        // 1. Navigation & Restart Buttons
+        elBtnBack.addEventListener('click', goToPrevItem);
+        elBtnNext.addEventListener('click', goToNextItem);
+        elBtnRestart.addEventListener('click', restartActivity);
+        elBtnReturn.addEventListener('click', returnToActivity);
+
+        // Sub-nav: Clicking subway dots
+        const dotsContainer = document.getElementById('subway-container');
+        dotsContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('subway-dot') && !e.target.classList.contains('disabled')) {
+                const targetIndex = parseInt(e.target.getAttribute('data-index'));
+                const itemId = itemsData[currentItemIndex].id;
+                
+                // Prevent jumping forward if current card is unassigned
+                if (userSelections[itemId].length === 0 && targetIndex > currentItemIndex) {
+                    elBtnNext.style.transform = 'scale(1.05)';
+                    setTimeout(() => elBtnNext.style.transform = 'none', 200);
+                    return; 
+                }
+                loadItem(targetIndex);
+            }
+        });
+
+        // 2. Click-to-toggle logic for Buckets
+        const buckets = document.querySelectorAll('.bucket');
+        buckets.forEach(bucket => {
+            bucket.addEventListener('click', () => {
+                const catId = bucket.getAttribute('data-id');
+                toggleCategorySelection(catId);
+            });
+        });
+
+        // 3. HTML5 Drag and Drop logic
+        elActiveCard.addEventListener('dragstart', (e) => {
+            // Need to set data to allow drag in some browsers
+            e.dataTransfer.setData('text/plain', 'card');
+            e.dataTransfer.effectAllowed = 'copy'; // copying conceptually
+            setTimeout(() => elActiveCard.classList.add('dragging'), 0);
+        });
+
+        elActiveCard.addEventListener('dragend', () => {
+            elActiveCard.classList.remove('dragging');
+            // Clean up drag-overs just in case
+            buckets.forEach(b => b.classList.remove('drag-over'));
+        });
+
+        buckets.forEach(bucket => {
+            bucket.addEventListener('dragover', (e) => {
+                e.preventDefault(); // Necessary to allow dropping
+                e.dataTransfer.dropEffect = 'copy';
+            });
+
+            bucket.addEventListener('dragenter', (e) => {
+                e.preventDefault();
+                bucket.classList.add('drag-over');
+            });
+
+            bucket.addEventListener('dragleave', () => {
+                bucket.classList.remove('drag-over');
+            });
+
+            bucket.addEventListener('drop', (e) => {
+                e.preventDefault();
+                bucket.classList.remove('drag-over');
+                
+                const catId = bucket.getAttribute('data-id');
+                const itemId = itemsData[currentItemIndex].id;
+                const selectedCats = userSelections[itemId];
+
+                if (!selectedCats.includes(catId)) {
+                    selectedCats.push(catId);
+                    updateBucketVisuals();
+                    validateNextButton();
+                    updateSubwayVisuals();
+                }
+            });
+        });
+    }
+
+    // Start App
+    document.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>

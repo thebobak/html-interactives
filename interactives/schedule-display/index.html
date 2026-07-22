@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Display</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="data.js"></script>
+</head>
+<body>
+    <!-- <header>
+        <h1>Session Schedule</h1>
+    </header> -->
+
+    <div class="container">
+        <main class="content">
+            <aside class="filters">
+                <div class="filter-group">
+                    <h3>Category</h3>
+                    <select id="category-filter">
+                        <option value="all">All Categories</option>
+                        <!-- Categories will be populated dynamically -->
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <h3>Features</h3>
+                    <div class="feature-filters">
+                        <label class="filter-item">
+                            <input type="checkbox" id="async-filter"> Asynchronous/E-Learning
+                        </label>
+                        <label class="filter-item">
+                            <input type="checkbox" id="inquired-filter"> Facilitated by inquirED
+                        </label>
+                        <label class="filter-item">
+                            <input type="checkbox" id="local-filter"> Facilitated Locally
+                        </label>
+                    </div>
+                </div>
+            </aside>
+
+            <div id="message-container"></div>
+            <div id="session-count" class="session-count">Showing 0 sessions</div>
+            <div id="session-grid" class="session-grid">
+                <!-- Session cards will be rendered here -->
+                <p>Loading sessions...</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
